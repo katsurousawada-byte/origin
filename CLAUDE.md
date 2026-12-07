@@ -10,3 +10,4 @@ Next.js（App Router）＋ Claude API の営業ロールプレイ練習アプリ
 ## 注意
 - 通話の録音・文字起こしの原文（実在の店名・人名を含む）はリポジトリに入れない。
 - 顧客役・評価のプロンプトは lib/prompts.ts、シナリオは lib/scenarios.ts と lib/presets-telesales.ts。
+- claude.ai 版（claude-ai/）: シナリオを変えたら `npm run export:claude-ai` でシナリオ集.md を作り直す。プロンプトを変えたら claude-ai/プロジェクトの指示.md も合わせて直す。

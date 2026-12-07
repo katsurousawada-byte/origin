@@ -72,3 +72,7 @@ npm test
 
 モデルは `claude-opus-5-5`。安全性フィルタで応答が拒否された場合はサーバー側フォールバック（`fallbacks: "default"`）で別モデルが応答します。
 APIキーはサーバー側でのみ使用し、ブラウザには渡りません。
+
+## claude.ai のチャット画面で使う（API 料金なし）
+
+`claude-ai/` フォルダに、claude.ai の「プロジェクト」でロープレするための指示文とシナリオ集があります。手順は [claude-ai/使い方.md](claude-ai/使い方.md) を見てください。シナリオ集はアプリのシナリオから `npm run export:claude-ai` で作り直せます。
