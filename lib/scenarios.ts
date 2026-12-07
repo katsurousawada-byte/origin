@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TELESALES_SCENARIOS } from "./presets-telesales";
 
 /** ロープレのシナリオ定義。プリセットとユーザー作成の両方で使う。 */
 export const ScenarioSchema = z.object({
@@ -49,6 +50,7 @@ export const DEFAULT_CRITERIA = [
 ];
 
 export const PRESET_SCENARIOS: Scenario[] = [
+  ...TELESALES_SCENARIOS,
   {
     id: "preset-teleapo",
     title: "新規開拓テレアポ",
