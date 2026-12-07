@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "test": "next build && tsx scripts/test-api.mjs",
-    "test:only": "tsx scripts/test-api.mjs"
+    "test:only": "tsx scripts/test-api.mjs",
+    "verify:live": "next build && tsx scripts/verify-live.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
