@@ -1,5 +1,15 @@
 import type { Difficulty, Scenario } from "./scenarios";
 
+/** 顧客役が電話を切った（会話を終えた）ことを示す印。画面には表示しない */
+export const HANGUP_MARKER = "【通話終了】";
+
+export function stripHangup(text: string): { text: string; hungUp: boolean } {
+  const hungUp = text.includes(HANGUP_MARKER);
+  // ストリーミング途中の「【通話」のような書きかけも隠す
+  const cleaned = text.split(HANGUP_MARKER).join("").replace(/【[^】]{0,5}$/, "").trimEnd();
+  return { text: cleaned, hungUp };
+}
+
 const DIFFICULTY_INSTRUCTIONS: Record<Difficulty, string> = {
   easy:
     "比較的協力的な顧客として振る舞ってください。営業担当の質問には素直に答え、隠れた情報も軽く質問されれば話してかまいません。反論は1〜2回の穏やかなものに留めてください。",
@@ -49,6 +59,8 @@ ${scenario.openingLine ? `\n# 会話の始まり\nあなたは最初に「${scen
 - 表情や動作を示したいときは（腕を組む）のように丸かっこで短く書いてかまいません。
 - 設定にない事実（数値・社名など）が必要になったら、人物像と矛盾しない範囲で自然に作ってください。一度話した内容とは矛盾させないでください。
 - 会話が自然に終わる場面（電話を切る、商談を締める、合意する、断る）になったら、人物として自然に会話を締めくくってください。
+- あなたが電話を切る・商談を終える発言をしたときは、その発言の最後に ${HANGUP_MARKER} と書いてください。まだ会話を続けるときは書きません。
+- 本当に興味がない・忙しいのに営業担当がしつこく続ける場合は、現実のお客様と同じように途中で電話を切ってかまいません。
 - 営業担当が明らかにロールプレイと無関係な話をしたら、顧客として戸惑う反応をしてください。`;
 }
 
@@ -99,4 +111,30 @@ ${lines}
 </transcript>
 
 上記の会話を評価してください。`;
+}
+
+/** 実際の通話（文字起こし）を評価するためのリクエスト。顧客の隠れた情報は分からない前提 */
+export function buildRealCallEvaluationRequest(scenario: Scenario, rawTranscript: string): string {
+  return `# 評価の前提
+これはロールプレイではなく、営業担当が実際にお客様と話した通話の文字起こしです。
+- 自動の音声認識なので、聞き間違い・誤変換・話者の取り違えが含まれます。文脈から補って読んでください。
+- 話者ラベルがない、または不正確な場合は、文脈から営業担当とお客様を判別してください。
+- お客様の隠れた情報は設定されていません。uncovered_needs / missed_needs には、通話から読み取れるお客様のニーズや本音のうち、営業担当が引き出せたもの・引き出せなかった（または、もう一歩で聞けた）ものを挙げてください。
+- transcript には、話者を判別して整えた会話記録を入れてください。明らかな誤変換は直し、相づちだけが連続する行はまとめます。発言の内容は変えないでください。
+- 改善ポイントの quote は、整えた会話記録の営業担当の発言から引用してください。
+
+# 営業の場面
+営業担当の立場: ${scenario.userRole}
+営業担当のゴール: ${scenario.goal}
+想定している相手: ${scenario.customer.profile}
+
+# 評価観点（この順番・この名前で評価してください）
+${scenario.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}
+
+# 通話の文字起こし
+<transcript>
+${rawTranscript}
+</transcript>
+
+この通話を評価してください。`;
 }

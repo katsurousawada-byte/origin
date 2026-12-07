@@ -25,7 +25,16 @@ export default function ResultView({ record, onRetry, onBack }: Props) {
         </div>
         <div>
           <p className="muted small">
-            {scenario.title} ・ 難易度 {DIFFICULTY_LABELS[record.difficulty]} ・{" "}
+            {record.kind === "real" ? (
+              <>
+                <span className="tag tag-real">実際の通話</span> {record.label ? `${record.label} ・ ` : ""}
+                {scenario.title}の観点で評価 ・{" "}
+              </>
+            ) : (
+              <>
+                {scenario.title} ・ 難易度 {DIFFICULTY_LABELS[record.difficulty]} ・{" "}
+              </>
+            )}
             {new Date(record.date).toLocaleString("ja-JP")}
           </p>
           <p>
@@ -116,7 +125,7 @@ export default function ResultView({ record, onRetry, onBack }: Props) {
           シナリオ一覧へ
         </button>
         <button className="btn primary" onClick={onRetry}>
-          同じシナリオでもう一度
+          {record.kind === "real" ? "このシナリオでロープレ練習" : "同じシナリオでもう一度"}
         </button>
       </div>
     </div>

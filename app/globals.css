@@ -184,3 +184,64 @@ section { margin-bottom: 32px; }
 .hint-box { background: #fffbea; border: 1px solid #f1e3a8; border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; }
 .hint-box p { margin: 4px 0 0; white-space: pre-wrap; }
 .hint-head { display: flex; justify-content: space-between; align-items: center; }
+
+/* v3: 通話バー・電話切れ */
+.call-bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 0.85rem; flex-wrap: wrap; }
+.call-status { font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+.call-status.live { background: #e3f5ee; color: var(--good); }
+.call-status.live::before { content: "● "; animation: blink 1.6s infinite; }
+.call-status.ended { background: #eef0f4; color: var(--muted); }
+.call-time { font-variant-numeric: tabular-nums; font-weight: 600; }
+.opening { margin-left: auto; padding: 2px 10px; border-radius: 999px; }
+.opening.ok { background: var(--primary-soft); color: var(--primary); }
+.opening.long { background: #fbf2e1; color: var(--warn); }
+.hangup { border-top: 1px solid var(--border); padding: 16px; background: #fafbfc; }
+.hangup p { margin: 0 0 12px; }
+.hangup .composer-actions { align-items: center; }
+
+/* v3: タブ */
+.tabs { display: flex; gap: 4px; margin-top: 16px; border-bottom: 1px solid var(--border); }
+.tabs button { border: 0; background: none; font: inherit; padding: 8px 16px; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+.tag-real { background: #fbf2e1; color: var(--warn); margin-bottom: 0; }
+.field select { font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+
+/* v3: 成長記録ダッシュボード */
+.viz-root {
+  --surface-1: #ffffff;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --grid: #eceef2;
+}
+.filter-row { display: flex; gap: 12px; margin-bottom: 16px; font-size: 0.9rem; }
+.filter-row select { font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.stat-label { font-size: 0.8rem; color: var(--muted); }
+.stat-value { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.stat-unit { font-size: 0.85rem; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.stat-note { font-size: 0.78rem; color: var(--muted); }
+.chart .legend { display: flex; gap: 16px; font-size: 0.82rem; color: var(--text); margin-bottom: 4px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.chart-wrap { position: relative; }
+.chart-svg { width: 100%; height: auto; display: block; cursor: crosshair; touch-action: none; }
+.chart-svg .grid { stroke: var(--grid); stroke-width: 1; }
+.chart-svg .crosshair { stroke: #9aa1b0; stroke-width: 1; }
+.chart-svg .axis-label { font-size: 11px; fill: var(--muted); }
+.chart-svg .value-label { font-size: 12px; font-weight: 700; fill: var(--text); }
+.tooltip {
+  position: absolute; top: 8px; pointer-events: none; background: #fff; border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; box-shadow: 0 4px 12px rgba(20, 30, 60, .08); font-size: 0.8rem; min-width: 150px;
+}
+.tooltip-value { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tooltip-label { color: var(--muted); }
+.tooltip-hint { color: var(--primary); margin-top: 2px; font-size: 0.72rem; }
+.cbars { list-style: none; margin: 8px 0 0; padding: 0; }
+.cbars li { display: grid; grid-template-columns: minmax(140px, 260px) 1fr 3em; align-items: center; gap: 12px; padding: 6px 4px; border-radius: 6px; position: relative; outline: none; }
+.cbars li.hover { background: #f5f7fb; }
+.cbar-name { font-size: 0.88rem; }
+.cbar-track { height: 10px; background: var(--primary-soft); border-radius: 999px; overflow: hidden; }
+.cbar-fill { display: block; height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; }
+.cbar-value { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.cbar-tip { position: absolute; right: 0; top: -26px; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.06); z-index: 1; }
+@media (max-width: 800px) { .cbars li { grid-template-columns: 1fr 1fr 3em; } }

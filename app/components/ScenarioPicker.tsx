@@ -24,6 +24,8 @@ const ImportSchema = z.object({
       difficulty: DifficultySchema,
       transcript: z.array(z.object({ speaker: z.enum(["sales", "customer"]), text: z.string() })),
       evaluation: EvaluationSchema,
+      kind: z.enum(["roleplay", "real"]).optional(),
+      label: z.string().max(200).optional(),
     }),
   ),
 });
@@ -211,8 +213,10 @@ export default function ScenarioPicker(props: Props) {
               {props.history.map((r) => (
                 <tr key={r.id}>
                   <td>{new Date(r.date).toLocaleString("ja-JP", { dateStyle: "short", timeStyle: "short" })}</td>
-                  <td>{r.scenario.title}</td>
-                  <td>{DIFFICULTY_LABELS[r.difficulty]}</td>
+                  <td>
+                    {r.kind === "real" && <span className="tag tag-real">実際の通話</span>} {r.label ?? r.scenario.title}
+                  </td>
+                  <td>{r.kind === "real" ? "—" : DIFFICULTY_LABELS[r.difficulty]}</td>
                   <td className="score-cell">{r.evaluation.overall_score}</td>
                   <td className="row-actions">
                     <button className="link" onClick={() => props.onOpenRecord(r)}>

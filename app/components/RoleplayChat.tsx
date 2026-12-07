@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Evaluation } from "@/lib/evaluation";
-import type { TranscriptLine } from "@/lib/prompts";
+import { stripHangup, type TranscriptLine } from "@/lib/prompts";
 import { DIFFICULTY_LABELS, type Difficulty, type Scenario } from "@/lib/scenarios";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -64,12 +64,21 @@ export default function RoleplayChat({ scenario, difficulty, onQuit, onEvaluated
   const [voiceSupported, setVoiceSupported] = useState(false);
   const recognitionRef = useRef<RecognitionLike | null>(null);
   const inputBaseRef = useRef("");
+  const [hungUp, setHungUp] = useState(false);
+  const [startedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  useEffect(() => {
+    if (hungUp || evaluating) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [hungUp, evaluating]);
 
   useEffect(() => {
     setVoiceSupported(createRecognition() !== null);
@@ -167,12 +176,18 @@ export default function RoleplayChat({ scenario, difficulty, onQuit, onEvaluated
         const { done, value } = await reader.read();
         if (done) break;
         acc += decoder.decode(value, { stream: true });
-        setMessages([...next, { role: "assistant", content: acc }]);
+        setMessages([...next, { role: "assistant", content: stripHangup(acc).text }]);
       }
-      if (!acc.trim()) {
-        setMessages([...next, { role: "assistant", content: "……" }]);
-      } else if (speakOn && !acc.includes("[エラー]")) {
-        speak(acc);
+      const { text: reply, hungUp: ended } = stripHangup(acc);
+      if (!reply.trim()) {
+        setMessages([...next, { role: "assistant", content: ended ? "（電話が切れた）" : "……" }]);
+      } else {
+        setMessages([...next, { role: "assistant", content: reply }]);
+        if (speakOn && !reply.includes("[エラー]")) speak(reply);
+      }
+      if (ended) {
+        setHungUp(true);
+        setNow(Date.now());
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "通信エラー");
@@ -185,10 +200,16 @@ export default function RoleplayChat({ scenario, difficulty, onQuit, onEvaluated
     }
   };
 
+  const elapsed = Math.floor((now - startedAt) / 1000);
+  const firstSales = messages.find((m) => m.role === "user")?.content ?? "";
+  // 話す速さを1秒あたり約7文字として、冒頭トークの長さを見積もる
+  const openingSeconds = firstSales ? Math.round(firstSales.replace(/\s/g, "").length / 7) : null;
+
   const finish = async () => {
     if (listening) recognitionRef.current?.stop();
     window.speechSynthesis?.cancel();
     const transcript = toTranscript(messages);
+    if (hungUp) transcript.push({ speaker: "customer", text: "（ここでお客様が電話を切った）" });
     if (!transcript.some((l) => l.speaker === "sales")) {
       setError("まだ営業側の発言がありません。");
       return;
@@ -243,6 +264,17 @@ export default function RoleplayChat({ scenario, difficulty, onQuit, onEvaluated
       </aside>
 
       <section className="chat">
+        <div className="call-bar">
+          <span className={`call-status ${hungUp ? "ended" : "live"}`}>{hungUp ? "通話終了" : "通話中"}</span>
+          <span className="call-time">
+            {String(Math.floor(elapsed / 60)).padStart(2, "0")}:{String(elapsed % 60).padStart(2, "0")}
+          </span>
+          {openingSeconds !== null && (
+            <span className={`opening ${openingSeconds > 15 ? "long" : "ok"}`} title="最初の発言の長さ（1秒あたり約7文字で計算した目安）">
+              冒頭トーク 約{openingSeconds}秒{openingSeconds > 15 ? "（長め。15秒以内が目安）" : ""}
+            </span>
+          )}
+        </div>
         <div className="messages">
           {messages.length === 0 && (
             <p className="muted center">あなたから話しかけてください。{scenario.customer.name}が応答します。</p>
@@ -264,6 +296,25 @@ export default function RoleplayChat({ scenario, difficulty, onQuit, onEvaluated
           <div className="evaluating">
             <div className="spinner" />
             トレーナーが会話を評価しています…（30秒〜1分ほどかかります）
+          </div>
+        ) : hungUp ? (
+          <div className="hangup">
+            <p>
+              <strong>{scenario.customer.name}が電話を切りました。</strong>
+              <br />
+              この通話を評価して、どこで流れが変わったかを確認しましょう。
+            </p>
+            <div className="composer-actions">
+              <button className="btn accent" onClick={finish}>
+                評価する
+              </button>
+              <button className="link" onClick={() => setHungUp(false)}>
+                （切れていないので会話を続ける）
+              </button>
+              <button className="btn ghost" onClick={onQuit}>
+                評価せずに戻る
+              </button>
+            </div>
           </div>
         ) : (
           <div className="composer">

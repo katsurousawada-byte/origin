@@ -11,6 +11,10 @@ export type SessionRecord = {
   difficulty: Difficulty;
   transcript: TranscriptLine[];
   evaluation: Evaluation;
+  /** roleplay: AIとのロープレ / real: 実際の通話の評価。古いデータには無いので roleplay とみなす */
+  kind?: "roleplay" | "real";
+  /** 実際の通話の評価で、任意で付けるメモ（担当者名など） */
+  label?: string;
 };
 
 const CUSTOM_KEY = "roleplay.customScenarios";

@@ -31,6 +31,18 @@ export const EvaluationSchema = z.object({
 
 export type Evaluation = z.infer<typeof EvaluationSchema>;
 
+/** 実際の通話の評価: 評価に加えて、話者を判別して整えた会話記録も返させる */
+export const RealCallEvaluationSchema = EvaluationSchema.extend({
+  transcript: z
+    .array(
+      z.object({
+        speaker: z.enum(["sales", "customer"]).describe("sales=営業担当, customer=お客様（受付スタッフを含む）"),
+        text: z.string(),
+      }),
+    )
+    .describe("話者を判別して整えた会話記録"),
+});
+
 export const GOAL_LABELS: Record<Evaluation["goal_achieved"], string> = {
   achieved: "達成",
   partial: "一部達成",
