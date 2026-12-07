@@ -28,10 +28,19 @@ npm run dev
 
 http://localhost:3000 を開きます。
 
-## 社内公開するとき
+## 社内公開するとき（Vercel の例）
 
-Vercel など Next.js が動く環境にデプロイし、環境変数に `ANTHROPIC_API_KEY` と `APP_PASSWORD`（ASCII文字）を設定してください。
-履歴は各自のブラウザに保存されます。チームで共有するシナリオは「エクスポート」したJSONを配布し、各自「インポート」します。
+1. https://vercel.com にGitHubアカウントでログインし、「Add New → Project」からこのリポジトリを選ぶ
+2. 「Environment Variables」に次の2つを設定する
+   - `ANTHROPIC_API_KEY`: Claude API キー（https://platform.claude.com で発行）
+   - `APP_PASSWORD`: 社内で共有するパスワード（半角英数字）。設定すると、サイト全体にパスワードがかかる
+3. 「Deploy」を押す。数分で `https://〇〇.vercel.app` のURLが発行される
+4. URLとパスワードをチームに共有する（ログイン画面のユーザー名は何でもよい）
+
+**注意**
+- 「ログからシナリオ作成」と「評価」は、1回あたり30秒〜1分かかる。Vercel の無料プラン（Hobby）は処理時間の上限が短く、途中で止まることがある。その場合は Pro プランにするか、社内サーバーで `npm run build && npm start` を使う
+- 練習履歴とオリジナルシナリオは、各自のブラウザに保存される。チームで共有するシナリオは、管理者が「エクスポート」したJSONを配り、各自が「インポート」する
+- API料金の目安: ロープレ1回（10往復）＋評価で数十円程度。使いすぎを防ぐには、Claude Console で月の利用上限を設定しておく
 
 ## 構成
 
