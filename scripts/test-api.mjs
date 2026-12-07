@@ -12,7 +12,9 @@ const AUTH = { Authorization: `Basic ${Buffer.from(`user:${PASSWORD}`).toString(
 const fake = await startFakeAnthropic();
 const fakeUrl = `http://127.0.0.1:${fake.address().port}`;
 
-const app = spawn("npx", ["next", "start", "-p", String(APP_PORT)], {
+// detached: 終了時にプロセスグループごと止めて、next-server が残らないようにする
+const app = spawn("node_modules/.bin/next", ["start", "-p", String(APP_PORT)], {
+  detached: true,
   env: {
     ...process.env,
     ANTHROPIC_API_KEY: "test-key",
@@ -32,11 +34,13 @@ const { PRESET_SCENARIOS } = await import("../lib/scenarios.ts");
 const scenario = PRESET_SCENARIOS[0];
 
 async function waitForApp() {
+  if (app.exitCode !== null) throw new Error(`アプリが起動直後に終了しました\n${appLog}`);
   for (let i = 0; i < 60; i++) {
     try {
       await fetch(BASE);
       return;
     } catch {
+      if (app.exitCode !== null) throw new Error(`アプリが終了しました（ポート ${APP_PORT} が使用中かもしれません）\n${appLog}`);
       await new Promise((r) => setTimeout(r, 500));
     }
   }
@@ -187,7 +191,11 @@ try {
     }
   }
 } finally {
-  app.kill();
+  try {
+    process.kill(-app.pid, "SIGTERM");
+  } catch {
+    // すでに終了している
+  }
   fake.close();
 }
 console.log(failed ? `\n${failed} 件失敗` : `\nすべて成功（${tests.length} 件）`);
